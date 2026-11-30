@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.html text
+*.js   text
+*.cs   text
+*.csproj text
+*.md   text
+*.yml  text
+*.ps1  text
+
+*.png binary
+*.ico binary
+*.exe binary

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FTTH Line Summary Calculator v1.3</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#6c778c;--line:#e5e9f1;--blue:#2864dc;--blue-soft:#edf3ff;--green:#13966b;--green-soft:#eaf8f2;--amber:#b7791f;--amber-soft:#fff6e6;--red:#d04444;--purple:#7c3aed;--purple-soft:#f5f3ff;--shadow:0 8px 24px rgba(24,39,75,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:#17243b;color:#fff;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 4px 14px #0d1c3526}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:12px;background:#2d67dc;display:grid;place-items:center;font-weight:800;font-size:19px}.brand h1{font-size:17px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:#b9c6dc;font-size:12px}.top-note{font-size:12px;color:#c9d4e5}
+.wrap{max-width:1440px;margin:0 auto;padding:24px 26px 42px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}.project{min-width:220px}.eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}.project h2{margin:3px 0 0;font-size:21px}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:9px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px;transition:.15s}.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.accent{background:var(--purple);color:#fff;border-color:var(--purple)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.upload{border:1.5px dashed #b7c5db;background:#fbfcff;border-radius:13px;padding:17px 19px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.upload.drag{border-color:var(--blue);background:#edf3ff}.upload-main{display:flex;align-items:center;gap:13px}.upload-icon{width:40px;height:40px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:21px}.upload strong{display:block;font-size:13px}.upload small{display:block;color:var(--muted);margin-top:3px}.file-status{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.format-badge{display:inline-block;padding:4px 10px;border-radius:30px;font-size:11px;font-weight:750;letter-spacing:.4px}.format-badge.cluster{background:#dbeafe;color:#1e40af}.format-badge.subfeeder{background:var(--purple-soft);color:var(--purple)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 17px;box-shadow:0 3px 12px #18274b08}.metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}.metric-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:15px}.metric-icon.purple{background:var(--purple-soft);color:var(--purple)}.metric-value{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:9px;font-variant-numeric:tabular-nums}.metric-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #18274b08;margin-bottom:18px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap}.panel-head h3{font-size:15px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.filters{display:flex;align-items:center;gap:8px}.filters label{font-size:12px;color:var(--muted)}select{border:1px solid var(--line);border-radius:8px;padding:8px 30px 8px 10px;color:var(--ink);background:#fff;font:inherit;font-size:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1040px}th,td{padding:12px 13px;border-bottom:1px solid #edf0f5;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th{font-size:10px;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);font-weight:750;background:#fafbfe}td{font-size:12px}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}tbody tr:hover{background:#fafcff}.group-cell{font-weight:750}.subtext{font-size:10px;color:var(--muted);font-weight:500}.total-row{background:#f5f8ff;font-weight:800}.total-row td{border-top:1px solid #dce6fa}.good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:750}.pill{padding:3px 7px;border-radius:30px;background:var(--green-soft);color:var(--green);font-size:10px;font-weight:750}.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pole-detail-note{font-size:11px;color:var(--muted);margin:3px 0 0}.pole-detail-table{min-width:800px}.pole-detail-table th{white-space:normal;min-width:70px;max-width:110px}.pole-detail-table th:first-child,.pole-detail-table td:first-child,.pole-detail-table th:nth-child(2),.pole-detail-table td:nth-child(2){text-align:left}.pole-new-head{background:#eef5ff!important}.pole-existing-head{background:#f4f0ff!important}.pole-subtotal{font-weight:800;background:#f7f9fc}.pole-total{font-weight:850;background:#edf3ff}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.mini-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 19px;box-shadow:0 3px 12px #18274b08}.mini-panel h3{font-size:14px;margin:0 0 13px}.fdt-list,.sf-list{display:grid;gap:12px}.fdt-item,.sf-item{border:1px solid var(--line);border-radius:10px;padding:12px}.fdt-top,.sf-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}.fdt-name,.sf-name{font-weight:750;font-size:13px}.fdt-meta,.sf-meta{font-size:11px;color:var(--muted)}.bar{height:8px;border-radius:20px;background:#eef1f6;overflow:hidden;display:flex}.bar span{height:100%;display:block}.bar .covered{background:#20a474}.bar .uncovered{background:#efb34c}.bar .jc{background:#7c3aed}.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.qa-list{display:grid;gap:10px}.qa{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f5;font-size:12px}.qa:last-child{border:0}.qa span:first-child{color:var(--muted)}.note{margin-top:17px;padding:12px 14px;border-radius:9px;background:#f6f8fc;border:1px solid var(--line);font-size:11px;color:#59657a}.footer{padding:10px 2px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.empty{padding:34px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}.top-note{display:none}}
+@media(max-width:560px){.topbar{padding:14px 16px}.wrap{padding:18px 13px 30px}.metrics{gap:9px}.metric{padding:13px}.metric-value{font-size:24px}.upload{align-items:flex-start;flex-direction:column}.file-status{text-align:left}.project h2{font-size:18px}}
+@media print{@page{size:landscape;margin:10mm}body{background:#fff}.topbar{background:#fff;color:#111;box-shadow:none;border-bottom:1px solid #ddd}.top-note,.actions,.upload,.filters,.footer{display:none!important}.wrap{padding:12px;max-width:none}.panel,.metric,.mini-panel{box-shadow:none;break-inside:avoid}.metrics{grid-template-columns:repeat(4,1fr)}.lower{grid-template-columns:1.1fr .9fr}table{min-width:0}.pole-detail-table{min-width:0}.pole-detail-table th,.pole-detail-table td{padding:5px 3px;font-size:7px;white-space:normal}th,td{padding:7px 5px;font-size:9px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">FT</div><div><h1>FTTH LINE SUMMARY CALCULATOR</h1><p>Cluster &amp; Subfeeder &mdash; Homepass &middot; FAT &middot; Pole &middot; Cable &middot; JC</p></div></div>
+  <div class="top-note">LOCAL PROCESSING &middot; DATA TIDAK DIUNGGAH KE SERVER</div>
+</header>
+<main class="wrap">
+
+  <section class="toolbar">
+    <div class="project">
+      <div class="eyebrow">Project Summary <span class="format-badge cluster" id="formatBadge">CLUSTER</span></div>
+      <h2 id="projectName">KALIKAYEN RW 02 + RW 03 SEMARANG</h2>
+    </div>
+    <div class="actions">
+      <button class="btn accent" id="sfSampleBtn" type="button" title="Muat contoh SUBFEEDER">&#x1F4E1; Contoh Subfeeder</button>
+      <button class="btn" id="printBtn" type="button">&#x2399; Cetak / PDF</button>
+      <button class="btn" id="csvBtn" type="button">&#x21E9; Export CSV</button>
+      <button class="btn primary" id="uploadBtn" type="button">&#xFF0B; Import KMZ / KML</button>
+    </div>
+  </section>
+
+  <section class="upload" id="dropzone">
+    <div class="upload-main"><div class="upload-icon">&#x21E7;</div><div><strong>Masukkan file desain jaringan</strong><small>Pilih beberapa file .KMZ/.KML sekaligus. Format CLUSTER dan SUBFEEDER otomatis terdeteksi dari nama dokumen &amp; isi folder.</small></div></div>
+    <div class="file-status" id="fileStatus">Contoh gabungan 2 KMZ Kalikayen &middot; Format CLUSTER &middot; LINE A&ndash;D terdeteksi sebagai FDT 1</div>
+    <input id="fileInput" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml" multiple hidden/>
+  </section>
+
+  <section class="metrics" aria-label="Ringkasan project" id="metricsSection">
+    <article class="metric"><div class="metric-head"><span id="mc1Label">HOMEPASS COVER</span><span class="metric-icon">&#x2302;</span></div><div class="metric-value" id="m1">715</div><div class="metric-sub" id="m1Sub">40 objek HP Uncover terpisah</div></article>
+    <article class="metric"><div class="metric-head"><span id="mc2Label">TOTAL FAT</span><span class="metric-icon">&#x25A3;</span></div><div class="metric-value" id="m2">46</div><div class="metric-sub" id="m2Sub">46 boundary FAT</div></article>
+    <article class="metric"><div class="metric-head"><span id="mc3Label">TOTAL POLE</span><span class="metric-icon">&#x2301;</span></div><div class="metric-value" id="m3">134</div><div class="metric-sub" id="m3Sub">107 New &middot; 27 Existing</div></article>
+    <article class="metric"><div class="metric-head"><span id="mc4Label">DISTRIBUTION CABLE</span><span class="metric-icon">&#x219D;</span></div><div class="metric-value" id="m4">7.454 m</div><div class="metric-sub" id="m4Sub">6 jalur kabel</div></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h3 id="summaryTitle">Rekapitulasi per FDT dan LINE</h3><p id="summarySub">Contoh: LINE A, B, C, D dapat berada di FDT 1 yang sama.</p></div><div class="filters"><label for="fdtFilter">Filter</label><select id="fdtFilter"><option value="all">Semua</option></select></div></div>
+    <div class="table-wrap"><table id="summaryTable"><thead id="summaryHead"></thead><tbody id="tableBody"></tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h3 id="poleDetailTitle">Rincian Pole per Jenis</h3><p class="pole-detail-note" id="poleDetailSub">Setiap kategori mengikuti nama folder di KMZ. New Pole dan Existing Pole dihitung terpisah; kolom total adalah subtotal otomatis.</p></div></div>
+    <div class="table-wrap"><table id="poleDetailTable" class="pole-detail-table"><thead id="poleDetailHead"></thead><tbody id="poleDetailBody"></tbody></table></div>
+  </section>
+
+  <section class="lower">
+    <article class="mini-panel"><h3 id="barsTitle">Distribusi Homepass per FDT</h3><div class="fdt-list" id="fdtBars"></div><div class="legend" id="barsLegend"><span><i class="dot" style="background:#20a474"></i>HP Cover</span><span><i class="dot" style="background:#efb34c"></i>HP Uncover</span></div></article>
+    <article class="mini-panel"><h3>Quality Check &amp; Total Infrastruktur</h3><div class="qa-list" id="qaList"></div><div class="note" id="methodNote">HP Cover dihitung sebagai Homepass. HP Uncover dilaporkan terpisah dan tidak dijumlahkan ke Homepass. Pole dirinci menurut setiap folder jenis New Pole dan Existing Pole; subtotal New, Existing, dan Total Pole dihitung otomatis.</div></article>
+  </section>
+
+  <div class="footer"><span>FTTH Line Summary Calculator &middot; Versi 1.3</span><span>Semua proses dilakukan di browser lokal Anda.</span></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+'use strict';
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let format = 'cluster';
+let rows = [];
+let subfeederRows = [];
+let projectName = 'KALIKAYEN RW 02 + RW 03 SEMARANG';
+let sourceName = 'Contoh gabungan 2 KMZ Kalikayen';
+let mappingWarnings = [];
+
+const $ = function(id){ return document.getElementById(id); };
+const fmt = function(n){ return Number(n||0).toLocaleString('id-ID'); };
+const total = function(arr,key){ return arr.reduce(function(s,r){ return s+(Number(r[key])||0); },0); };
+
+/* ================================================================
+   CONSTANTS & SAMPLE DATA
+   ================================================================ */
+var STANDARD_POLE_TYPES = [
+ 'NEW POLE 7-2.5','NEW POLE 7-3','NEW POLE 7-4','NEW POLE 7-5','NEW POLE 9-4','NEW POLE 9-5',
+ 'EXISTING POLE EMR 7-2.5','EXISTING POLE EMR 7-3','EXISTING POLE EMR 7-4','EXISTING POLE EMR 7-5','EXISTING POLE EMR 9-4','EXISTING POLE EMR 9-5',
+ 'EXISTING POLE PARTNER 7-4','EXISTING POLE PARTNER 9-4'
+];
+
+var sampleClusterRows = [
+ {fdtIndex:1,fdtCode:'KLKYN-02.033',line:'A',hpCover:85,hpUncover:27,fat:6,fatBoundary:6,poleNew:19,poleExisting:0,poleTypes:{'NEW POLE 7-2.5':4,'NEW POLE 7-3':12,'NEW POLE 7-4':1,'NEW POLE 9-4':2},routeM:730,cableM:950,slackUnits:7,slackHangers:7,slingWire:1},
+ {fdtIndex:1,fdtCode:'KLKYN-02.033',line:'B',hpCover:48,hpUncover:22,fat:4,fatBoundary:4,poleNew:12,poleExisting:0,poleTypes:{'NEW POLE 7-2.5':3,'NEW POLE 7-3':9},routeM:604,cableM:750,slackUnits:5,slackHangers:4,slingWire:3},
+ {fdtIndex:1,fdtCode:'KLKYN-02.033',line:'C',hpCover:102,hpUncover:16,fat:7,fatBoundary:7,poleNew:23,poleExisting:6,poleTypes:{'NEW POLE 7-2.5':9,'NEW POLE 7-3':13,'NEW POLE 9-4':1,'EXISTING POLE EMR 7-4':6},routeM:729,cableM:950,slackUnits:8,slackHangers:8,slingWire:4},
+ {fdtIndex:1,fdtCode:'KLKYN-02.033',line:'D',hpCover:122,hpUncover:11,fat:8,fatBoundary:8,poleNew:24,poleExisting:9,poleTypes:{'NEW POLE 7-2.5':16,'NEW POLE 7-3':8,'EXISTING POLE EMR 7-4':9},routeM:1020,cableM:1300,slackUnits:0,slackHangers:8,slingWire:6}
+];
+
+var sampleSubfeederRows = [
+ {segmentIndex:1,segmentName:'KAMPUNGBARU RW 05',jointClosure:2,jointClosureTypes:{'NEW JOINT CLOSURE 48C':2},poleNew:24,poleExisting:3,poleTypes:{'NEW POLE 7-4':24,'EXISTING POLE EMR 7-4':3},cableSegments:2,cableType:'FO 48C/4T',routeM:1244,cableM:1433,slackHangers:5,slingWire:0},
+ {segmentIndex:2,segmentName:'KAMPUNGBARU RW 07',jointClosure:1,jointClosureTypes:{'NEW JOINT CLOSURE 48C':1},poleNew:18,poleExisting:2,poleTypes:{'NEW POLE 7-4':15,'NEW POLE 9-4':3,'EXISTING POLE EMR 7-4':2},cableSegments:1,cableType:'FO 48C/4T',routeM:680,cableM:777,slackHangers:3,slingWire:0}
+];
+
+rows = sampleClusterRows.map(function(r){ return Object.assign({},r); });
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function getPoleTypes(sourceRows){
+ var found = new Set(STANDARD_POLE_TYPES);
+ sourceRows.forEach(function(r){ Object.keys(r.poleTypes||{}).forEach(function(k){ found.add(k); }); });
+ return Array.from(found).sort(function(a,b){
+  var ai = STANDARD_POLE_TYPES.indexOf(a), bi = STANDARD_POLE_TYPES.indexOf(b);
+  if(ai>=0 && bi>=0) return ai-bi;
+  if(ai>=0) return -1; if(bi>=0) return 1;
+  return a.localeCompare(b,'id');
+ });
+}
+
+function getActivePoleTypes(sourceRows){
+ var found = new Set();
+ sourceRows.forEach(function(r){
+  Object.keys(r.poleTypes||{}).forEach(function(k){
+   if((r.poleTypes||{})[k] > 0) found.add(k);
+  });
+ });
+ return Array.from(found).sort(function(a,b){
+  var ai = STANDARD_POLE_TYPES.indexOf(a), bi = STANDARD_POLE_TYPES.indexOf(b);
+  if(ai>=0 && bi>=0) return ai-bi;
+  if(ai>=0) return -1; if(bi>=0) return 1;
+  return a.localeCompare(b,'id');
+ });
+}
+
+function getActiveJcTypes(sourceRows){
+ var found = new Set();
+ sourceRows.forEach(function(r){
+  Object.keys(r.jointClosureTypes||{}).forEach(function(k){
+   if((r.jointClosureTypes||{})[k] > 0) found.add(k);
+  });
+ });
+ return Array.from(found).sort();
+}
+
+function poleTypeTotal(arr, type){ return arr.reduce(function(sum,r){ return sum+(Number((r.poleTypes||{})[type])||0); },0); }
+function poleTypeGroup(type){ return /^NEW POLE\b/i.test(type) ? 'new' : 'existing'; }
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function parseNumber(v){
+ if(v===null||v===undefined||v==='') return 0;
+ var n = Number(String(v).replace(/,/g,''));
+ return Number.isFinite(n) ? n : 0;
+}
+function childText(node, name){
+ var children = node.children || [];
+ for(var i=0; i<children.length; i++){
+  if(children[i].localName === name) return children[i].textContent.trim();
+ }
+ return '';
+}
+function getDescription(pm){ return childText(pm,'description'); }
+
+/* ================================================================
+   KML PARSING HELPERS
+   ================================================================ */
+function collectPlacemarks(root){
+ var out = [];
+ function walk(node, path){
+  var children = node.children || [];
+  for(var i=0; i<children.length; i++){
+   var child = children[i];
+   if(child.localName === 'Folder'){
+    var name = childText(child, 'name');
+    walk(child, name ? path.concat([name]) : path);
+   } else if(child.localName === 'Placemark'){
+    var pmName = childText(child, 'name');
+    var desc = getDescription(child);
+    var styleUrl = childText(child, 'styleUrl');
+    var coords = '';
+    var coordNode = Array.from(child.getElementsByTagName('*')).find(function(n){ return n.localName === 'coordinates'; });
+    if(coordNode){
+     var first = String(coordNode.textContent||'').trim().split(/\s+/)[0];
+     if(first){
+      var parts = first.split(',');
+      if(parts.length >= 2){
+       var lon = Number(parts[0]), lat = Number(parts[1]);
+       if(Number.isFinite(lon) && Number.isFinite(lat)) coords = lat.toFixed(5)+','+lon.toFixed(5);
+      }
+     }
+    }
+    out.push({path:path.slice(), name:pmName, description:desc, styleUrl:styleUrl, coordinates:coords});
+   }
+  }
+ }
+ walk(root, []);
+ return out;
+}
+
+function parseLineFolder(folderName){
+ var m = String(folderName||'').trim().match(/^LINE\s+([A-Z])(?:\s*[-–—]\s*FDT\s*(\d+))?$/i);
+ if(!m) return null;
+ return {line:m[1].toUpperCase(), explicitFdt:m[2] ? Number(m[2]) : null};
+}
+
+/* ================================================================
+   FORMAT DETECTION
+   ================================================================ */
+function detectFormat(features, docName){
+ // PRIMARY: document name contains SUBFEEDER
+ if(docName && /SUBFEEDER/i.test(docName)) return 'subfeeder';
+
+ // SECONDARY: folder structure checks
+ var hasSubfeederCable = features.some(function(f){
+  return f.path.some(function(p){ return p.trim().toUpperCase()==='CABLE'; }) &&
+         /SUBFEEDER/i.test(f.name);
+ });
+ var hasJointClosure = features.some(function(f){
+  return f.path.some(function(p){ return p.trim().toUpperCase()==='JOINT CLOSURE'; });
+ });
+ if(hasSubfeederCable || hasJointClosure) return 'subfeeder';
+
+ // Check for CLUSTER indicators
+ var hasLineFolders = features.some(function(f){
+  for(var i=f.path.length-1; i>=0; i--){
+   if(parseLineFolder(f.path[i])) return true;
+  }
+  return false;
+ });
+ if(hasLineFolders) return 'cluster';
+
+ return 'cluster';
+}
+
+/* ================================================================
+   CLUSTER PARSING
+   ================================================================ */
+function normalizeFdtCode(code){
+ var value = String(code||'').trim().toUpperCase();
+ value = value.replace(/^(?:EXT(?:ERNAL)?)[._\-\s]+/, '');
+ return value.replace(/\s+/g, '');
+}
+
+function getFdtMarkerInfo(f){
+ var normalized = normalizeFdtCode(f.name);
+ if(normalized) return {key:'CODE:'+normalized, code:normalized};
+ if(f.coordinates) return {key:'COORD:'+f.coordinates, code:'FDT @ '+f.coordinates};
+ return null;
+}
+
+function parseClusterKml(features, fileName, fileId){
+ var fdtFeatures = features.filter(function(f){ return f.path.some(function(p){ return p.trim().toUpperCase()==='FDT'; }); });
+ var markers = fdtFeatures.map(function(f,index){ var info = getFdtMarkerInfo(f); return info ? Object.assign({index:index, originalName:f.name}, info) : null; }).filter(Boolean);
+ var clusterNames = Array.from(new Set(features.filter(function(f){ return f.path.some(function(p){ return p.trim().toUpperCase()==='BOUNDARY CLUSTER'; }); }).map(function(f){ return f.name; }).filter(Boolean)));
+ var buckets = new Map();
+ var warnings = [];
+
+ for(var i=0; i<features.length; i++){
+  var f = features[i];
+  var lineInfo = null;
+  for(var j=f.path.length-1; j>=0 && !lineInfo; j--) lineInfo = parseLineFolder(f.path[j]);
+  if(!lineInfo) continue;
+
+  var marker = null;
+  if(markers.length === 1){
+   marker = markers[0];
+  } else if(markers.length > 1){
+   if(lineInfo.explicitFdt && markers[lineInfo.explicitFdt-1]){
+    marker = markers[lineInfo.explicitFdt-1];
+   } else {
+    warnings.push('LINE '+lineInfo.line+' di '+fileName+' tidak bisa dipetakan otomatis karena file memuat beberapa FDT tanpa nomor pada nama folder LINE');
+   }
+  }
+
+  var groupKey, fdtCode;
+  if(marker){
+   groupKey = marker.key;
+   fdtCode = marker.code;
+  } else if(lineInfo.explicitFdt){
+   groupKey = 'FILE:'+fileId+':FDT:'+lineInfo.explicitFdt;
+   fdtCode = 'FDT '+lineInfo.explicitFdt;
+  } else {
+   groupKey = 'FILE:'+fileId+':UNMAPPED';
+   fdtCode = 'FDT perlu pemetaan';
+  }
+
+  var key = groupKey+'|LINE:'+lineInfo.line;
+  if(!buckets.has(key)){
+   buckets.set(key, {groupKey:groupKey, fdtCode:fdtCode, line:lineInfo.line,
+    hpCover:0, hpUncover:0, fat:0, fatBoundary:0, poleNew:0, poleExisting:0, poleTypes:{},
+    routeM:0, cableM:0, slackUnits:0, slackHangers:0, slingWire:0});
+  }
+  var r = buckets.get(key);
+  var folders = f.path.map(function(p){ return p.trim().replace(/\s+/g,' ').toUpperCase(); });
+
+  if(folders.indexOf('HP COVER') >= 0) r.hpCover++;
+  else if(folders.indexOf('HP UNCOVER') >= 0) r.hpUncover++;
+  if(folders.indexOf('FAT') >= 0 && folders.indexOf('BOUNDARY FAT') < 0) r.fat++;
+  if(folders.indexOf('BOUNDARY FAT') >= 0) r.fatBoundary++;
+
+  var poleFolder = Array.from(folders).reverse().find(function(p){ return /^(?:NEW|EXISTING) POLE\b/.test(p); });
+  if(poleFolder){
+   r.poleTypes[poleFolder] = (r.poleTypes[poleFolder]||0)+1;
+   if(/^NEW POLE\b/.test(poleFolder)) r.poleNew++;
+   else r.poleExisting++;
+  }
+
+  if(folders.indexOf('SLACK HANGER') >= 0) r.slackHangers++;
+  if(folders.indexOf('SLING WIRE') >= 0) r.slingWire++;
+
+  if(folders.indexOf('DISTRIBUTION CABLE') >= 0){
+   var route = f.description.match(/Total\s+Route\s*:\s*([\d,.]+)\s*M/i);
+   if(route) r.routeM += parseNumber(route[1]);
+   var cable = f.name.match(/(?:-|\s)([\d,.]+)\s*M\s*$/i);
+   if(cable) r.cableM += parseNumber(cable[1]);
+   var slack = f.description.match(/Total\s+Slack\s*:\s*(\d+)\s*Unit\s*@\s*([\d,.]+)\s*M/i);
+   if(slack) r.slackUnits += parseNumber(slack[1]);
+  }
+ }
+
+ return {buckets:Array.from(buckets.values()), clusterNames:clusterNames, warnings:warnings};
+}
+
+/* ================================================================
+   SUBFEEDER PARSING
+   ================================================================ */
+function parseSubfeederKml(features, fileName, fileId){
+ var data = {
+  segmentName: fileName.replace(/\.(kmz|kml)$/i,''),
+  jointClosure: 0, jointClosureTypes: {},
+  poleNew: 0, poleExisting: 0, poleTypes: {},
+  cableSegments: 0, cableType: '',
+  routeM: 0, cableM: 0,
+  slackHangers: 0, slingWire: 0
+ };
+
+ for(var i=0; i<features.length; i++){
+  var f = features[i];
+  var folders = f.path.map(function(p){ return p.trim().replace(/\s+/g,' ').toUpperCase(); });
+
+  // Joint Closure
+  if(folders.indexOf('JOINT CLOSURE') >= 0){
+   var jcName = f.name.trim().toUpperCase();
+   data.jointClosure++;
+   if(jcName) data.jointClosureTypes[jcName] = (data.jointClosureTypes[jcName]||0)+1;
+  }
+
+  // Pole
+  var poleFolder = Array.from(folders).reverse().find(function(p){ return /^(?:NEW|EXISTING) POLE\b/.test(p); });
+  if(poleFolder){
+   data.poleTypes[poleFolder] = (data.poleTypes[poleFolder]||0)+1;
+   if(/^NEW POLE\b/.test(poleFolder)) data.poleNew++;
+   else data.poleExisting++;
+  }
+
+  // Slack / Sling
+  if(folders.indexOf('SLACK HANGER') >= 0) data.slackHangers++;
+  if(folders.indexOf('SLING WIRE') >= 0) data.slingWire++;
+
+  // Cable
+  if(folders.indexOf('CABLE') >= 0){
+   data.cableSegments++;
+   var ctMatch = f.name.match(/SUBFEEDER\s+CABLE\s*\(([^)]+)\)/i);
+   if(ctMatch && !data.cableType) data.cableType = ctMatch[1].trim();
+   var route = f.description.match(/Total\s+Route\s*:\s*([\d,.]+)\s*M/i);
+   if(route) data.routeM += parseNumber(route[1]);
+   var cable = f.name.match(/(?:-|\s)([\d,.]+)\s*M\s*$/i);
+   if(cable) data.cableM += parseNumber(cable[1]);
+  }
+ }
+
+ return data;
+}
+
+/* ================================================================
+   FILE READING
+   ================================================================ */
+async function readFileAsKml(file){
+ var lower = file.name.toLowerCase();
+ if(lower.endsWith('.kml')) return await file.text();
+ if(lower.endsWith('.kmz')){
+  if(!window.JSZip) throw new Error('Modul JSZip belum termuat. Periksa koneksi internet atau ekstrak KMZ ke KML lalu impor file KML.');
+  var zip = await JSZip.loadAsync(file);
+  var entries = Object.values(zip.files).filter(function(x){ return !x.dir && x.name.toLowerCase().endsWith('.kml'); });
+  if(!entries.length) throw new Error('File KMZ tidak berisi dokumen KML: '+file.name);
+  var preferred = entries.find(function(x){ return x.name.toLowerCase()==='doc.kml'; }) || entries[0];
+  return await preferred.async('string');
+ }
+ throw new Error('Format file belum didukung: '+file.name+'. Gunakan .KMZ atau .KML.');
+}
+
+async function readFiles(fileList){
+ var files = Array.from(fileList||[]);
+ if(!files.length) return;
+
+ var parsedFiles = [];
+ var detectedFormat = null;
+ var allClusters = [];
+ var allWarnings = [];
+
+ for(var i=0; i<files.length; i++){
+  var file = files[i];
+  var kmlText = await readFileAsKml(file);
+  var xml = new DOMParser().parseFromString(kmlText, 'application/xml');
+  if(xml.getElementsByTagName('parsererror').length) throw new Error('Struktur KML tidak valid: '+file.name);
+
+  var allNodes = Array.from(xml.getElementsByTagName('*'));
+  var documentNode = allNodes.find(function(n){ return n.localName==='Document'; }) || xml.documentElement;
+  var features = collectPlacemarks(documentNode);
+  if(!features.length) throw new Error('Tidak ada Placemark di dalam file '+file.name+'.');
+
+  if(!detectedFormat){
+   var docName = childText(documentNode, 'name');
+   detectedFormat = detectFormat(features, docName);
+  }
+
+  if(detectedFormat === 'cluster'){
+   var parsed = parseClusterKml(features, file.name, i);
+   parsedFiles.push({type:'cluster', data:parsed});
+   allClusters.push.apply(allClusters, parsed.clusterNames);
+   allWarnings.push.apply(allWarnings, parsed.warnings);
+  } else {
+   var parsed = parseSubfeederKml(features, file.name, i);
+   parsedFiles.push({type:'subfeeder', data:parsed});
+  }
+ }
+
+ format = detectedFormat || 'cluster';
+
+ if(format === 'cluster'){
+  var merged = new Map();
+  for(var pi=0; pi<parsedFiles.length; pi++){
+   var pf = parsedFiles[pi];
+   for(var bi=0; bi<pf.data.buckets.length; bi++){
+    var r = pf.data.buckets[bi];
+    var key = r.groupKey+'|LINE:'+r.line;
+    if(!merged.has(key)){
+     merged.set(key, Object.assign({}, r));
+    } else {
+     var current = merged.get(key);
+     var metrics = ['hpCover','hpUncover','fat','fatBoundary','poleNew','poleExisting','routeM','cableM','slackUnits','slackHangers','slingWire'];
+     for(var mi=0; mi<metrics.length; mi++){ current[metrics[mi]] += r[metrics[mi]]; }
+     current.poleTypes = current.poleTypes || {};
+     Object.keys(r.poleTypes||{}).forEach(function(type){ current.poleTypes[type] = (current.poleTypes[type]||0) + r.poleTypes[type]; });
+     if(current.fdtCode==='FDT perlu pemetaan' && r.fdtCode!=='FDT perlu pemetaan') current.fdtCode = r.fdtCode;
+    }
+   }
+  }
+  var grouped = Array.from(new Map(Array.from(merged.values()).map(function(r){ return [r.groupKey, {key:r.groupKey, code:r.fdtCode}]; })).values());
+  var keyToIndex = new Map(grouped.map(function(g,i){ return [g.key, i+1]; }));
+  rows = Array.from(merged.values()).map(function(r){ var o = Object.assign({}, r); o.fdtIndex = keyToIndex.get(r.groupKey); return o; }).sort(function(a,b){ return a.fdtIndex-b.fdtIndex || a.line.localeCompare(b.line); });
+  if(!rows.length) throw new Error('Folder LINE tidak ditemukan. Nama folder harus seperti "LINE A", "LINE B" atau "LINE A - FDT 1".');
+  var clusters = Array.from(new Set(allClusters));
+  projectName = clusters.length ? clusters.join(' + ') : files.map(function(f){ return f.name.replace(/\.(kmz|kml)$/i,''); }).join(' + ');
+  sourceName = files.map(function(f){ return f.name; }).join(', ');
+  mappingWarnings = Array.from(new Set(allWarnings));
+  var codeByIndex = new Map();
+  rows.forEach(function(r){ if(!codeByIndex.has(r.fdtIndex) || String(r.fdtCode).startsWith('FDT perlu')) codeByIndex.set(r.fdtIndex, r.fdtCode); });
+  rows = rows.map(function(r){ var o = Object.assign({}, r); o.fdtCode = codeByIndex.get(r.fdtIndex) || r.fdtCode; return o; });
+  subfeederRows = [];
+ } else {
+  subfeederRows = parsedFiles.map(function(pf,i){ var o = Object.assign({}, pf.data); o.segmentIndex = i+1; return o; });
+  projectName = files.map(function(f){ var n = f.name.replace(/\.(kmz|kml)$/i,''); return n.replace(/^NJK\d+\s*[-–—]\s*/i,''); }).join(' + ');
+  sourceName = files.map(function(f){ return f.name; }).join(', ');
+  rows = [];
+  mappingWarnings = [];
+ }
+
+ rebuildFilter();
+ render();
+ $('fileStatus').innerHTML = 'Berhasil membaca '+files.length+' file &middot; Format: <b>'+format.toUpperCase()+'</b> &middot; '+
+   (format==='cluster' ? new Set(rows.map(function(r){ return r.fdtIndex; })).size+' FDT &middot; '+rows.length+' LINE/FDT' :
+    subfeederRows.length+' segmen &middot; '+total(subfeederRows,'cableSegments')+' kabel');
+}
+
+/* ================================================================
+   CLUSTER RENDERING
+   ================================================================ */
+function totalsForCluster(arr){
+ return {
+  hpCover:total(arr,'hpCover'), hpUncover:total(arr,'hpUncover'),
+  fat:total(arr,'fat'), fatBoundary:total(arr,'fatBoundary'),
+  poleNew:total(arr,'poleNew'), poleExisting:total(arr,'poleExisting'),
+  routeM:total(arr,'routeM'), cableM:total(arr,'cableM'),
+  slackUnits:total(arr,'slackUnits'), slackHangers:total(arr,'slackHangers'),
+  slingWire:total(arr,'slingWire')
+ };
+}
+
+function renderClusterTable(shown, t){
+ var tbody = $('tableBody'); tbody.innerHTML = '';
+ for(var i=0; i<shown.length; i++){
+  var r = shown[i];
+  var pole = r.poleNew+r.poleExisting, ok = r.fat===r.fatBoundary;
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="group-cell">FDT '+r.fdtIndex+'<div class="subtext">'+escapeHtml(r.fdtCode||'Kode FDT tidak tersedia')+'</div></td>'+
+   '<td class="group-cell">'+escapeHtml(r.line)+' - FDT '+r.fdtIndex+'</td>'+
+   '<td>'+fmt(r.hpCover)+'</td><td>'+fmt(r.hpUncover)+'</td><td>'+fmt(r.fat)+'</td>'+
+   '<td>'+fmt(r.fatBoundary)+' '+(ok?'<span class="pill">OK</span>':'<span class="pill warn">CHECK</span>')+'</td>'+
+   '<td>'+fmt(r.poleNew)+'</td><td>'+fmt(r.poleExisting)+'</td><td><b>'+fmt(pole)+'</b></td>'+
+   '<td>'+fmt(r.routeM)+'</td><td><b>'+fmt(r.cableM)+'</b></td><td>'+fmt(r.slackUnits)+'</td><td>'+fmt(r.slingWire)+'</td>';
+  tbody.appendChild(tr);
+ }
+ if(shown.length){
+  var sel = $('fdtFilter').value;
+  var tr = document.createElement('tr'); tr.className = 'total-row';
+  tr.innerHTML = '<td colspan="2">TOTAL '+(sel==='all'?'PROJECT':'FDT '+sel)+'</td>'+
+   '<td>'+fmt(t.hpCover)+'</td><td>'+fmt(t.hpUncover)+'</td><td>'+fmt(t.fat)+'</td><td>'+fmt(t.fatBoundary)+'</td>'+
+   '<td>'+fmt(t.poleNew)+'</td><td>'+fmt(t.poleExisting)+'</td><td>'+fmt(t.poleNew+t.poleExisting)+'</td>'+
+   '<td>'+fmt(t.routeM)+'</td><td>'+fmt(t.cableM)+'</td><td>'+fmt(t.slackUnits)+'</td><td>'+fmt(t.slingWire)+'</td>';
+  tbody.appendChild(tr);
+ }
+}
+
+function renderClusterPoleDetail(shownRows){
+ var types = getPoleTypes(shownRows);
+ var newTypes = types.filter(function(t){ return poleTypeGroup(t)==='new'; });
+ var existingTypes = types.filter(function(t){ return poleTypeGroup(t)==='existing'; });
+
+ $('poleDetailHead').innerHTML = '<tr><th rowspan="2">FDT</th><th rowspan="2">LINE</th>'+
+  '<th colspan="'+newTypes.length+'" class="pole-new-head">NEW POLE</th>'+
+  '<th colspan="'+existingTypes.length+'" class="pole-existing-head">EXISTING POLE</th>'+
+  '<th rowspan="2">TOTAL NEW</th><th rowspan="2">TOTAL EXISTING</th><th rowspan="2">TOTAL POLE</th></tr>'+
+  '<tr>'+
+  newTypes.map(function(t){ return '<th class="pole-new-head">'+escapeHtml(t.replace(/^NEW POLE\s*/i,''))+'</th>'; }).join('')+
+  existingTypes.map(function(t){ return '<th class="pole-existing-head">'+escapeHtml(t.replace(/^EXISTING POLE\s*/i,''))+'</th>'; }).join('')+
+  '</tr>';
+
+ var tbody = $('poleDetailBody'); tbody.innerHTML = '';
+ for(var i=0; i<shownRows.length; i++){
+  var r = shownRows[i];
+  var newTotal = newTypes.reduce(function(sum,t){ return sum+(Number((r.poleTypes||{})[t])||0); },0);
+  var existingTotal = existingTypes.reduce(function(sum,t){ return sum+(Number((r.poleTypes||{})[t])||0); },0);
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="group-cell">FDT '+r.fdtIndex+'</td><td class="group-cell">'+escapeHtml(r.line)+' - FDT '+r.fdtIndex+'</td>'+
+   types.map(function(t){ return '<td>'+fmt((r.poleTypes||{})[t]||0)+'</td>'; }).join('')+
+   '<td class="pole-subtotal">'+fmt(newTotal)+'</td><td class="pole-subtotal">'+fmt(existingTotal)+'</td><td class="pole-total">'+fmt(newTotal+existingTotal)+'</td>';
+  tbody.appendChild(tr);
+ }
+ if(shownRows.length){
+  var newGrand = newTypes.reduce(function(sum,t){ return sum+poleTypeTotal(shownRows,t); },0);
+  var existingGrand = existingTypes.reduce(function(sum,t){ return sum+poleTypeTotal(shownRows,t); },0);
+  var tr = document.createElement('tr'); tr.className = 'total-row';
+  tr.innerHTML = '<td colspan="2">TOTAL '+( $('fdtFilter').value==='all'?'PROJECT':'FDT '+$('fdtFilter').value)+'</td>'+
+   types.map(function(t){ return '<td>'+fmt(poleTypeTotal(shownRows,t))+'</td>'; }).join('')+
+   '<td>'+fmt(newGrand)+'</td><td>'+fmt(existingGrand)+'</td><td>'+fmt(newGrand+existingGrand)+'</td>';
+  tbody.appendChild(tr);
+ }
+}
+
+function renderClusterBars(){
+ var groups = Array.from(new Map(rows.map(function(r){ return [r.fdtIndex, {index:r.fdtIndex, code:r.fdtCode}]; })).values()).sort(function(a,b){ return a.index-b.index; });
+ var box = $('fdtBars'); box.innerHTML = '';
+ groups.forEach(function(g){
+  var list = rows.filter(function(r){ return r.fdtIndex===g.index; });
+  var hp = total(list,'hpCover'), un = total(list,'hpUncover'), max = Math.max(1, hp+un);
+  var el = document.createElement('div'); el.className = 'fdt-item';
+  el.innerHTML = '<div class="fdt-top"><div><div class="fdt-name">FDT '+g.index+' &middot; '+escapeHtml(g.code||'Kode tidak tersedia')+'</div>'+
+   '<div class="fdt-meta">'+list.length+' LINE terdeteksi</div></div>'+
+   '<div style="text-align:right"><b>'+fmt(hp)+'</b><div class="fdt-meta">HP Cover</div></div></div>'+
+   '<div class="bar"><span class="covered" style="width:'+(hp/max*100)+'%"></span><span class="uncovered" style="width:'+(un/max*100)+'%"></span></div>'+
+   '<div class="fdt-meta" style="margin-top:7px">'+fmt(un)+' titik Uncover</div>';
+  box.appendChild(el);
+ });
+ if(!groups.length) box.innerHTML = '<div class="empty">Data FDT tidak ditemukan.</div>';
+}
+
+function renderClusterQA(t){
+ var mismatches = rows.filter(function(r){ return r.fat!==r.fatBoundary; }).length;
+ var fdtCount = new Set(rows.map(function(r){ return r.fdtIndex; })).size;
+ var items = [
+  ['Jumlah FDT terdeteksi', fdtCount],
+  ['Jumlah kombinasi LINE / FDT', rows.length],
+  ['Pole New / Existing', fmt(t.poleNew)+' / '+fmt(t.poleExisting)],
+  ['Jenis folder pole terdeteksi', getPoleTypes(rows).filter(function(tp){ return rows.some(function(r){ return (r.poleTypes||{})[tp]; }); }).length],
+  ['Slack Hanger (objek)', fmt(t.slackHangers)],
+  ['Slack Unit (deskripsi kabel)', fmt(t.slackUnits)],
+  ['Sling Wire (segmen)', fmt(t.slingWire)],
+  ['FAT vs Boundary FAT', mismatches===0?'Sesuai':'Perlu cek '+mismatches+' LINE'],
+  ['Pemetaan FDT', mappingWarnings.length?('Perlu cek '+mappingWarnings.length+' kasus'):'Otomatis / terpetakan']
+ ];
+ $('qaList').innerHTML = items.map(function(pair){ return '<div class="qa"><span>'+pair[0]+'</span><b>'+pair[1]+'</b></div>'; }).join('');
+ if(mappingWarnings.length){
+  $('methodNote').textContent = 'PERHATIAN: '+mappingWarnings.join(' | ')+' Pastikan nama folder LINE memakai format "LINE A - FDT 1" apabila satu file memuat beberapa FDT.';
+ } else {
+  $('methodNote').textContent = 'Pengelompokan: semua LINE dengan kode FDT yang sama masuk ke FDT yang sama. Awalan EXT. pada kode FDT dinormalisasi. HP Cover menjadi Homepass; HP Uncover dilaporkan terpisah. Pole dikelompokkan sesuai nama folder KMZ.';
+ }
+}
+
+/* ================================================================
+   SUBFEEDER RENDERING
+   ================================================================ */
+function totalsForSubfeeder(arr){
+ return {
+  jointClosure:total(arr,'jointClosure'),
+  poleNew:total(arr,'poleNew'), poleExisting:total(arr,'poleExisting'),
+  cableSegments:total(arr,'cableSegments'),
+  routeM:total(arr,'routeM'), cableM:total(arr,'cableM'),
+  slackHangers:total(arr,'slackHangers'), slingWire:total(arr,'slingWire')
+ };
+}
+
+function renderSubfeederTable(shown, t){
+ var tbody = $('tableBody'); tbody.innerHTML = '';
+ for(var i=0; i<shown.length; i++){
+  var r = shown[i];
+  var pole = r.poleNew+r.poleExisting;
+  var jcDetail = Object.keys(r.jointClosureTypes||{}).map(function(k){ return (r.jointClosureTypes||{})[k]+'&times; '+k; }).join(', ');
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="group-cell">'+escapeHtml(r.segmentName)+'<div class="subtext">Segmen '+r.segmentIndex+' &middot; '+escapeHtml(r.cableType||'')+'</div></td>'+
+   '<td>'+fmt(r.jointClosure)+'<div class="subtext">'+escapeHtml(jcDetail||'-')+'</div></td>'+
+   '<td>'+fmt(r.cableSegments)+'<div class="subtext">'+escapeHtml(r.cableType||'')+'</div></td>'+
+   '<td>'+fmt(r.poleNew)+'</td><td>'+fmt(r.poleExisting)+'</td><td><b>'+fmt(pole)+'</b></td>'+
+   '<td>'+fmt(r.routeM)+'</td><td><b>'+fmt(r.cableM)+'</b></td>'+
+   '<td>'+fmt(r.slackHangers)+'</td><td>'+fmt(r.slingWire)+'</td>';
+  tbody.appendChild(tr);
+ }
+ if(shown.length){
+  var sel = $('fdtFilter').value;
+  var tr = document.createElement('tr'); tr.className = 'total-row';
+  tr.innerHTML = '<td>TOTAL '+(sel==='all'?'PROJECT':'SEGMEN '+sel)+'</td>'+
+   '<td>'+fmt(t.jointClosure)+'</td><td>'+fmt(t.cableSegments)+'</td>'+
+   '<td>'+fmt(t.poleNew)+'</td><td>'+fmt(t.poleExisting)+'</td><td>'+fmt(t.poleNew+t.poleExisting)+'</td>'+
+   '<td>'+fmt(t.routeM)+'</td><td>'+fmt(t.cableM)+'</td>'+
+   '<td>'+fmt(t.slackHangers)+'</td><td>'+fmt(t.slingWire)+'</td>';
+  tbody.appendChild(tr);
+ }
+}
+
+function renderSubfeederPoleDetail(shownRows){
+ var types = getActivePoleTypes(shownRows);
+ var newTypes = types.filter(function(t){ return poleTypeGroup(t)==='new'; });
+ var existingTypes = types.filter(function(t){ return poleTypeGroup(t)==='existing'; });
+
+ if(!types.length){
+  $('poleDetailHead').innerHTML = '';
+  $('poleDetailBody').innerHTML = '<tr><td class="empty" colspan="5">Tidak ada data pole di segmen terpilih.</td></tr>';
+  return;
+ }
+
+ $('poleDetailHead').innerHTML = '<tr><th rowspan="2">Segmen</th>'+
+  '<th colspan="'+newTypes.length+'" class="pole-new-head">NEW POLE</th>'+
+  '<th colspan="'+existingTypes.length+'" class="pole-existing-head">EXISTING POLE</th>'+
+  '<th rowspan="2">TOTAL NEW</th><th rowspan="2">TOTAL EXISTING</th><th rowspan="2">TOTAL POLE</th></tr>'+
+  '<tr>'+
+  newTypes.map(function(t){ return '<th class="pole-new-head">'+escapeHtml(t.replace(/^NEW POLE\s*/i,''))+'</th>'; }).join('')+
+  existingTypes.map(function(t){ return '<th class="pole-existing-head">'+escapeHtml(t.replace(/^EXISTING POLE\s*/i,''))+'</th>'; }).join('')+
+  '</tr>';
+
+ var tbody = $('poleDetailBody'); tbody.innerHTML = '';
+ for(var i=0; i<shownRows.length; i++){
+  var r = shownRows[i];
+  var newTotal = newTypes.reduce(function(sum,t){ return sum+(Number((r.poleTypes||{})[t])||0); },0);
+  var existingTotal = existingTypes.reduce(function(sum,t){ return sum+(Number((r.poleTypes||{})[t])||0); },0);
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="group-cell">'+escapeHtml(r.segmentName)+'<div class="subtext">Segmen '+r.segmentIndex+'</div></td>'+
+   types.map(function(t){ return '<td>'+fmt((r.poleTypes||{})[t]||0)+'</td>'; }).join('')+
+   '<td class="pole-subtotal">'+fmt(newTotal)+'</td><td class="pole-subtotal">'+fmt(existingTotal)+'</td><td class="pole-total">'+fmt(newTotal+existingTotal)+'</td>';
+  tbody.appendChild(tr);
+ }
+ if(shownRows.length){
+  var newGrand = newTypes.reduce(function(sum,t){ return sum+poleTypeTotal(shownRows,t); },0);
+  var existingGrand = existingTypes.reduce(function(sum,t){ return sum+poleTypeTotal(shownRows,t); },0);
+  var tr = document.createElement('tr'); tr.className = 'total-row';
+  tr.innerHTML = '<td>TOTAL '+( $('fdtFilter').value==='all'?'PROJECT':'SEGMEN '+$('fdtFilter').value)+'</td>'+
+   types.map(function(t){ return '<td>'+fmt(poleTypeTotal(shownRows,t))+'</td>'; }).join('')+
+   '<td>'+fmt(newGrand)+'</td><td>'+fmt(existingGrand)+'</td><td>'+fmt(newGrand+existingGrand)+'</td>';
+  tbody.appendChild(tr);
+ }
+}
+
+function renderSubfeederBars(){
+ var box = $('fdtBars'); box.innerHTML = '';
+ subfeederRows.forEach(function(r){
+  var max = Math.max(1, r.routeM);
+  var el = document.createElement('div'); el.className = 'sf-item';
+  el.innerHTML = '<div class="sf-top"><div><div class="sf-name">'+escapeHtml(r.segmentName)+'</div>'+
+   '<div class="sf-meta">'+r.cableSegments+' kabel &middot; '+escapeHtml(r.cableType||'')+'</div></div>'+
+   '<div style="text-align:right"><b>'+fmt(r.cableM)+' m</b><div class="sf-meta">Kabel</div></div></div>'+
+   '<div class="bar"><span class="jc" style="width:'+Math.min(100,r.routeM/max*100)+'%"></span></div>'+
+   '<div class="sf-meta" style="margin-top:7px">Route '+fmt(r.routeM)+' m &middot; JC '+r.jointClosure+' &middot; Slack '+r.slackHangers+'</div>';
+  box.appendChild(el);
+ });
+ if(!subfeederRows.length) box.innerHTML = '<div class="empty">Data Subfeeder tidak ditemukan.</div>';
+}
+
+function renderSubfeederQA(t){
+ var jcTypes = getActiveJcTypes(subfeederRows);
+ var jcBreakdown = jcTypes.map(function(tp){
+  var cnt = subfeederRows.reduce(function(s,r){ return s+((r.jointClosureTypes||{})[tp]||0); },0);
+  return cnt+'&times; '+tp.replace(/^NEW\s+/i,'').replace(/^EXISTING\s+/i,'');
+ }).join(', ');
+ var items = [
+  ['Jumlah segmen', subfeederRows.length],
+  ['Joint Closure', fmt(t.jointClosure)+' ('+jcBreakdown+')'],
+  ['Segmen Kabel', fmt(t.cableSegments)],
+  ['Pole New / Existing', fmt(t.poleNew)+' / '+fmt(t.poleExisting)],
+  ['Jenis pole terdeteksi', getActivePoleTypes(subfeederRows).length+' tipe'],
+  ['Slack Hanger (objek)', fmt(t.slackHangers)],
+  ['Sling Wire (segmen)', fmt(t.slingWire)],
+  ['Total Route', fmt(t.routeM)+' m'],
+  ['Total Cable', fmt(t.cableM)+' m']
+ ];
+ $('qaList').innerHTML = items.map(function(pair){ return '<div class="qa"><span>'+pair[0]+'</span><b>'+pair[1]+'</b></div>'; }).join('');
+ $('methodNote').textContent = 'Subfeeder: setiap file KMZ jadi satu segmen. JC dari folder JOINT CLOSURE, Cable dari folder CABLE (nama "SUBFEEDER CABLE"), Pole dari folder NEW POLE / EXISTING POLE. Route dari deskripsi "Total Route", Cable length dari angka di akhir nama kabel.';
+}
+
+/* ================================================================
+   UNIFIED RENDER
+   ================================================================ */
+function rebuildFilter(){
+ var old = $('fdtFilter').value;
+ var fs;
+ if(format === 'cluster'){
+  fs = Array.from(new Set(rows.map(function(r){ return r.fdtIndex; }))).sort(function(a,b){ return a-b; });
+ } else {
+  fs = subfeederRows.map(function(r){ return r.segmentIndex; });
+ }
+ $('fdtFilter').innerHTML = '<option value="all">Semua</option>'+fs.map(function(i){ return '<option value="'+i+'">'+(format==='cluster'?'FDT '+i:'Segmen '+i)+'</option>'; }).join('');
+ if(fs.map(String).indexOf(old) >= 0) $('fdtFilter').value = old;
+ else $('fdtFilter').value = 'all';
+}
+
+function render(){
+ var selected = $('fdtFilter').value;
+ var badge = $('formatBadge');
+ badge.textContent = format.toUpperCase();
+ badge.className = 'format-badge '+format;
+
+ if(format === 'cluster'){
+  var shown = rows.filter(function(r){ return selected==='all' || String(r.fdtIndex)===selected; }).sort(function(a,b){ return a.fdtIndex-b.fdtIndex || a.line.localeCompare(b.line); });
+  var t = totalsForCluster(shown), all = totalsForCluster(rows);
+  $('projectName').textContent = projectName;
+
+  // Metrics
+  $('mc1Label').textContent = 'HOMEPASS COVER';
+  $('mc2Label').textContent = 'TOTAL FAT';
+  $('mc3Label').textContent = 'TOTAL POLE';
+  $('mc4Label').textContent = 'DISTRIBUTION CABLE';
+  $('m1').textContent = fmt(t.hpCover); $('m1Sub').textContent = fmt(t.hpUncover)+' objek HP Uncover terpisah';
+  $('m2').textContent = fmt(t.fat); $('m2Sub').textContent = fmt(t.fatBoundary)+' boundary FAT';
+  $('m3').textContent = fmt(t.poleNew+t.poleExisting); $('m3Sub').textContent = fmt(t.poleNew)+' New &middot; '+fmt(t.poleExisting)+' Existing';
+  $('m4').textContent = fmt(t.cableM)+' m'; $('m4Sub').textContent = fmt(shown.length)+' kelompok LINE / FDT';
+
+  // Summary table
+  $('summaryTitle').textContent = 'Rekapitulasi per FDT dan LINE';
+  $('summarySub').textContent = 'Contoh: LINE A, B, C, D dapat berada di FDT 1 yang sama. FDT berikutnya dideteksi dari kode/kelompok FDT.';
+  $('summaryHead').innerHTML = '<tr><th>FDT</th><th>LINE</th><th>HP Cover</th><th>HP Uncover</th><th>FAT Point</th><th>Boundary FAT</th><th>Pole New</th><th>Pole Existing</th><th>Total Pole</th><th>Route (m)</th><th>Cable (m)</th><th>Slack Unit</th><th>Sling Wire</th></tr>';
+
+  if(shown.length){
+   renderClusterTable(shown, t);
+  } else {
+   $('tableBody').innerHTML = '<tr><td colspan="13" class="empty">Belum ada data LINE yang dapat direkap.</td></tr>';
+  }
+
+  // Pole detail
+  $('poleDetailTitle').textContent = 'Rincian Pole per Jenis';
+  $('poleDetailSub').textContent = 'Setiap kategori mengikuti nama folder di KMZ. New Pole, Existing Pole EMR, dan Existing Pole Partner dihitung terpisah; kolom total adalah subtotal otomatis.';
+  renderClusterPoleDetail(shown.length ? shown : rows.filter(function(r){ return selected==='all' || String(r.fdtIndex)===selected; }).sort(function(a,b){ return a.fdtIndex-b.fdtIndex || a.line.localeCompare(b.line); }));
+
+  // Bars
+  $('barsTitle').textContent = 'Distribusi Homepass per FDT';
+  $('barsLegend').innerHTML = '<span><i class="dot" style="background:#20a474"></i>HP Cover</span><span><i class="dot" style="background:#efb34c"></i>HP Uncover</span>';
+  renderClusterBars();
+
+  // QA
+  renderClusterQA(all);
+
+ } else {
+  var shown = subfeederRows.filter(function(r){ return selected==='all' || String(r.segmentIndex)===selected; });
+  var t = totalsForSubfeeder(shown), all = totalsForSubfeeder(subfeederRows);
+  $('projectName').textContent = projectName;
+
+  // Metrics
+  $('mc1Label').textContent = 'JOINT CLOSURE';
+  $('mc2Label').textContent = 'SEGMEN KABEL';
+  $('mc3Label').textContent = 'TOTAL POLE';
+  $('mc4Label').textContent = 'TOTAL CABLE';
+  $('m1').textContent = fmt(t.jointClosure); $('m1Sub').textContent = getActiveJcTypes(subfeederRows).length+' jenis JC';
+  $('m2').textContent = fmt(t.cableSegments); $('m2Sub').textContent = fmt(all.cableM)+' m total kabel';
+  $('m3').textContent = fmt(t.poleNew+t.poleExisting); $('m3Sub').textContent = fmt(t.poleNew)+' New &middot; '+fmt(t.poleExisting)+' Existing';
+  $('m4').textContent = fmt(t.cableM)+' m'; $('m4Sub').textContent = shown.length+' segmen';
+
+  // Summary table
+  $('summaryTitle').textContent = 'Rekapitulasi per Segmen Subfeeder';
+  $('summarySub').textContent = 'Setiap file KMZ menjadi satu segmen. Joint Closure, Cable, dan Pole dihitung per segmen.';
+  $('summaryHead').innerHTML = '<tr><th>Segmen</th><th>Joint Closure</th><th>Kabel</th><th>Pole New</th><th>Pole Existing</th><th>Total Pole</th><th>Route (m)</th><th>Cable (m)</th><th>Slack Hanger</th><th>Sling Wire</th></tr>';
+
+  if(shown.length){
+   renderSubfeederTable(shown, t);
+  } else {
+   $('tableBody').innerHTML = '<tr><td colspan="10" class="empty">Belum ada data Subfeeder yang dapat direkap.</td></tr>';
+  }
+
+  // Pole detail
+  $('poleDetailTitle').textContent = 'Rincian Pole per Jenis';
+  $('poleDetailSub').textContent = 'New Pole & Existing Pole dirinci per tipe (7-4, 7-3, 9-4, dst). Hanya tipe dengan data yang ditampilkan. Kolom total dihitung otomatis.';
+  renderSubfeederPoleDetail(shown.length ? shown : subfeederRows.filter(function(r){ return selected==='all' || String(r.segmentIndex)===selected; }));
+
+  // Bars
+  $('barsTitle').textContent = 'Distribusi Cable per Segmen';
+  $('barsLegend').innerHTML = '<span><i class="dot" style="background:#7c3aed"></i>Route Cable</span><span><i class="dot" style="background:#2864dc"></i>Kabel</span>';
+  renderSubfeederBars();
+
+  // QA
+  renderSubfeederQA(all);
+ }
+}
+
+/* ================================================================
+   CSV EXPORT
+   ================================================================ */
+function exportCsv(){
+ var selected = $('fdtFilter').value;
+ if(format === 'cluster'){
+  var data = rows.filter(function(r){ return selected==='all' || String(r.fdtIndex)===selected; }).sort(function(a,b){ return a.fdtIndex-b.fdtIndex || a.line.localeCompare(b.line); });
+  var poleTypes = getPoleTypes(data);
+  var headers = ['FDT','FDT Code','LINE','Homepass Cover','HP Uncover','FAT Point','Boundary FAT'].concat(poleTypes).concat(['Pole New Total','Pole Existing Total','Total Pole','Route (m)','Cable Length (m)','Slack Unit','Slack Hanger','Sling Wire']);
+  var lines = [headers].concat(data.map(function(r){
+   return [r.fdtIndex, r.fdtCode, r.line, r.hpCover, r.hpUncover, r.fat, r.fatBoundary].concat(poleTypes.map(function(t){ return (r.poleTypes||{})[t]||0; })).concat([r.poleNew, r.poleExisting, r.poleNew+r.poleExisting, r.routeM, r.cableM, r.slackUnits, r.slackHangers, r.slingWire]);
+  }));
+  downloadCsv(lines, 'FTTH_LINE_SUMMARY_CLUSTER.csv');
+ } else {
+  var data = subfeederRows.filter(function(r){ return selected==='all' || String(r.segmentIndex)===selected; });
+  var poleTypes = getActivePoleTypes(data);
+  var jcTypes = getActiveJcTypes(data);
+  var headers = ['Segmen','Nama Segmen','Joint Closure'].concat(jcTypes).concat(['Cable Segments','Cable Type','Pole New','Pole Existing','Total Pole']).concat(poleTypes).concat(['Route (m)','Cable (m)','Slack Hanger','Sling Wire']);
+  var lines = [headers].concat(data.map(function(r){
+   return [r.segmentIndex, r.segmentName, r.jointClosure].concat(jcTypes.map(function(t){ return (r.jointClosureTypes||{})[t]||0; })).concat([r.cableSegments, r.cableType, r.poleNew, r.poleExisting, r.poleNew+r.poleExisting]).concat(poleTypes.map(function(t){ return (r.poleTypes||{})[t]||0; })).concat([r.routeM, r.cableM, r.slackHangers, r.slingWire]);
+  }));
+  downloadCsv(lines, 'FTTH_LINE_SUMMARY_SUBFEEDER.csv');
+ }
+}
+
+function downloadCsv(lines, filename){
+ var csv = '﻿'+lines.map(function(row){ return row.map(function(v){ return '"'+String(v||'').replace(/"/g,'""')+'"'; }).join(';'); }).join('\r\n');
+ var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+ var url = URL.createObjectURL(blob);
+ var a = document.createElement('a');
+ a.href = url; a.download = filename; a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* ================================================================
+   EVENT HANDLERS
+   ================================================================ */
+async function handleFiles(fileList){
+ var files = Array.from(fileList||[]);
+ if(!files.length) return;
+ try {
+  $('fileStatus').textContent = 'Membaca '+files.length+' file...';
+  await readFiles(files);
+ } catch(err){
+  $('fileStatus').textContent = 'Gagal membaca file: '+err.message;
+  alert(err.message);
+ }
+}
+
+function loadSubfeederSample(){
+ format = 'subfeeder';
+ subfeederRows = sampleSubfeederRows.map(function(r){ return Object.assign({}, r); });
+ rows = [];
+ projectName = 'NJK000612 - SUBFEEDER KAMPUNGBARU RW 05 DAN 07 NGANJUK';
+ sourceName = 'Contoh Subfeeder Kampungbaru';
+ mappingWarnings = [];
+ rebuildFilter();
+ $('fdtFilter').value = 'all';
+ $('fileStatus').textContent = 'Contoh: NJK000612 Subfeeder Kampungbaru RW 05 & 07 Nganjuk &middot; 2 segmen';
+ render();
+}
+
+$('uploadBtn').addEventListener('click', function(){ $('fileInput').click(); });
+$('fileInput').addEventListener('change', async function(e){
+ await handleFiles(e.target.files);
+ e.target.value = '';
+});
+$('fdtFilter').addEventListener('change', render);
+$('csvBtn').addEventListener('click', exportCsv);
+$('printBtn').addEventListener('click', function(){ window.print(); });
+$('sfSampleBtn').addEventListener('click', loadSubfeederSample);
+var dz = $('dropzone');
+['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); }); });
+['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); }); });
+dz.addEventListener('drop', async function(e){ await handleFiles(e.dataTransfer.files); });
+
+/* ================================================================
+   INIT
+   ================================================================ */
+rebuildFilter();
+render();
+</script>
+</body>
+</html>
