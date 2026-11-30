@@ -1,4 +1,4 @@
-# FTTH Line Summary Calculator
+﻿# FTTH Line Summary Calculator
 
 Rekap jaringan FTTH dari file **KMZ/KML** menjadi satu tabel ringkas: Homepass (cover/uncover), FAT & boundary FAT, pole (new/existing per jenis), panjang route & cable, slack, serta **Sling Wire dalam meter**.
 
@@ -13,21 +13,21 @@ Tersedia dua bentuk yang isinya identik:
 
 ## Fitur
 
-- **Deteksi format otomatis** — CLUSTER (folder `LINE A`, `LINE B`, …) dan SUBFEEDER (folder `JOINT CLOSURE`, `CABLE`).
+- **Deteksi format otomatis** â€” CLUSTER (folder `LINE A`, `LINE B`, â€¦) dan SUBFEEDER (folder `JOINT CLOSURE`, `CABLE`).
 - **Rekap per FDT & LINE**, termasuk penggabungan beberapa file KMZ dalam satu project.
 - **Rincian pole per jenis** (7-2.5, 7-3, 7-4, 9-4, EMR, PARTNER) dengan subtotal New / Existing / Total.
-- **Sling Wire dalam meter** — panjang diambil dari deskripsi (`Total Route`, `Panjang`), lalu angka di akhir nama objek, lalu panjang geometri garis KML (haversine). Jumlah objeknya tetap ditampilkan sebagai subteks.
-- **Quality check** — FAT vs Boundary FAT, pemetaan FDT, objek sling wire tanpa panjang, dsb.
+- **Sling Wire dalam meter** â€” panjang diambil dari deskripsi (`Total Route`, `Panjang`), lalu angka di akhir nama objek, lalu panjang geometri garis KML (haversine). Jumlah objeknya tetap ditampilkan sebagai subteks.
+- **Quality check** â€” FAT vs Boundary FAT, pemetaan FDT, objek sling wire tanpa panjang, dsb.
 - **Export CSV** dan **Cetak / PDF** (di aplikasi: dialog cetak Windows, bisa *Save as PDF*).
-- **Offline** — di aplikasi, JSZip ditanam di dalam exe sehingga import KMZ tidak butuh internet.
+- **Offline** â€” di aplikasi, JSZip ditanam di dalam exe sehingga import KMZ tidak butuh internet.
 
 ## Unduh & jalankan
 
-1. Buka tab **Releases** di repo ini, unduh `FTTH-Line-Summary-Calculator.exe`.
-2. Dobel-klik. Windows 10/11 + WebView2 Runtime (bawaan Edge) — tidak perlu install .NET.
-3. **+ Import KMZ / KML** (atau tarik-lepas file ke jendela) → rekap langsung muncul.
+1. Buka tab **[Releases](https://github.com/riskiahe-wq/ftth-summary-calculator/releases)** di repo ini, unduh `FTTH-Line-Summary-Calculator.exe`.
+2. Dobel-klik. Windows 10/11 + WebView2 Runtime (bawaan Edge) â€” tidak perlu install .NET.
+3. **+ Import KMZ / KML** (atau tarik-lepas file ke jendela) â†’ rekap langsung muncul.
 
-> Exe ±49 MB karena .NET dibundel di dalamnya (self-contained). File build tidak di-commit ke repo — lihat `.gitignore`.
+> Exe Â±49 MB karena .NET dibundel di dalamnya (self-contained). File build tidak di-commit ke repo â€” lihat `.gitignore`.
 
 ## Struktur repo
 
@@ -46,14 +46,14 @@ docs/screenshot.png
 .github/workflows/build-exe.yml
 ```
 
-`desktop/FtthCalc.csproj` mengambil HTML **langsung** dari `web/` sebagai embedded resource — jadi cukup edit satu file HTML, lalu build ulang.
+`desktop/FtthCalc.csproj` mengambil HTML **langsung** dari `web/` sebagai embedded resource â€” jadi cukup edit satu file HTML, lalu build ulang.
 
 ## Build sendiri
 
 Prasyarat: Windows + [.NET SDK 10](https://dotnet.microsoft.com/download).
 
 ```powershell
-git clone https://github.com/<username>/ftth-line-summary-calculator.git
+git clone https://github.com/riskiahe-wq/ftth-summary-calculator.git
 cd ftth-line-summary-calculator
 
 dotnet publish desktop/FtthCalc.csproj -c Release -r win-x64 --self-contained true `
@@ -67,8 +67,8 @@ Hasil: `out/FTTH-Line-Summary-Calculator.exe` (single file).
 
 `.github/workflows/build-exe.yml`:
 
-- setiap push ke `main` → build exe, tersedia sebagai **artifact** di halaman Actions;
-- setiap push tag `v*` → build + otomatis menempelkan exe ke **Release**.
+- setiap push ke `main` â†’ build exe, tersedia sebagai **artifact** di halaman Actions;
+- setiap push tag `v*` â†’ build + otomatis menempelkan exe ke **Release**.
 
 Rilis baru cukup:
 
@@ -79,8 +79,8 @@ git push origin v1.4.0
 
 ## Riwayat versi
 
-- **v1.4** — Sling Wire dihitung dalam meter (sebelumnya jumlah objek); kolom & CSV `Sling Wire (m)` + `Sling Wire Segmen`; aplikasi desktop (.exe) pertama.
-- **v1.3** — rekap cluster & subfeeder, rincian pole per jenis (arsip di `web/archive/`).
+- **v1.4** â€” Sling Wire dihitung dalam meter (sebelumnya jumlah objek); kolom & CSV `Sling Wire (m)` + `Sling Wire Segmen`; aplikasi desktop (.exe) pertama.
+- **v1.3** â€” rekap cluster & subfeeder, rincian pole per jenis (arsip di `web/archive/`).
 
 ## Lisensi
 
